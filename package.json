@@ -1,25 +1,32 @@
 {
-  "name": "todo-list-v3",
-  "version": "4.0.0",
+  "name": "todo-list-v4",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
-  "description": "W10: Todo 列表 V3.0 工程化收尾（Vite + ESLint + Vitest）",
+  "description": "W11: Todo 列表 V4.0 React 组件重构（组件拆分 + State 驱动）",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint src/",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\""
+    "lint": "eslint src/ --ext .ts,.tsx",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.ts\""
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "8.57.0",
     "prettier": "^3.9.10",
-    "typescript": "5.5.4",
+    "typescript": "5.9.3",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

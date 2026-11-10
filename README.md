@@ -1,21 +1,46 @@
-# Todo 列表 V2.0 · TypeScript
+# Todo 列表 V4.0 · React
 
-W8 的 `temp.html` 保留为 JavaScript 版本；W9 在 `index.html` 中加载编译后的 TypeScript 版本。
+W11：把 W10 的原生 DOM 版本重构为 React 组件（Vite + TypeScript + Vitest）。
 
-## 运行
+## 组件
+
+- `src/components/TodoApp.tsx`：持有 todos / filter 两个 state，增删改全部走不可变更新（函数式 setState）
+- `src/components/TodoForm.tsx`：受控输入框，提交时把文本交给父组件，回车也能添加
+- `src/components/TodoList.tsx`：只负责列表渲染与空态
+- `src/components/TodoItem.tsx`：单条待办，点击只把 id 往上抛
+- `src/main.tsx`：`createRoot` 挂载入口（全项目唯一一处 `document.getElementById`）
+- `src/todo.ts`：纯函数数据层，W9 保留未改，单测覆盖
+
+## 命令
 
 ```bash
-npm run build
-npm test
+pnpm dev      # 开发服务器
+pnpm build    # tsc --noEmit && vite build
+pnpm test     # vitest run
+pnpm lint     # eslint src/ --ext .ts,.tsx
 ```
 
-本机用 pnpm 时把 `npm` 换成 `pnpm` 即可。项目没有第三方运行时依赖，构建脚本使用 Node 24 的 `stripTypeScriptTypes`，测试使用 `node:test`。
+## 验证
+
+- `tsc --noEmit` 通过，`vite build` 成功
+- 7 条单测全部通过（纯函数 `addTodo` / `toggleTodo` / `deleteTodo` / `parseTodoId` / `parseTodos`）
+- 全项目无 `document.querySelector`、无 `innerHTML`；唯一的 DOM 访问是 React 挂载点
+- 浏览器实测：添加 / 切换完成 / 删除 / 过滤 / 刷新持久化，页面与 state 一致
 
 ## 目录
 
-- `src/todo.ts`：`Todo` 类型、脏数据解析、增删改查纯函数
-- `src/app.ts`：DOM 渲染、事件委托、编辑态
-- `tests/todo.test.ts`：手写单测（7 个）
-- `tests/ai-generated.test.ts`：任务 3 中 AI 生成的测试，保留原样供审查
-- `scripts/build.mjs`：把 `src/*.ts` 转成 `dist/*.js`
-- `dist/`：构建产物，`index.html` 直接引用
+```
+src/
+  components/
+    TodoApp.tsx
+    TodoForm.tsx
+    TodoItem.tsx
+    TodoList.tsx
+  main.tsx
+  todo.ts
+tests/
+  todo.test.ts
+  ai-generated.test.ts   # W9 审核样本，不参与流水线
+docs/
+  w11-fake-react-fix.tsx # 任务 3：AI 修复「假 React」的完整版本
+```
