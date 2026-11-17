@@ -5,12 +5,12 @@ import {
   deleteTodo,
   getVisibleTodos,
   nextTodoId,
-  parseTodos,
-  STORAGE_KEY,
   toggleTodo
 } from '../todo';
 import type { JSX } from 'react';
 import type { Filter, Todo } from '../todo';
+import { loadTodos, saveTodos } from '../storage';
+import { useTheme } from '../context/ThemeContext';
 import TodoForm from './TodoForm';
 import TodoList from './TodoList';
 
@@ -20,28 +20,17 @@ const FILTERS: ReadonlyArray<{ readonly value: Filter; readonly label: string }>
   { value: 'completed', label: '已完成' }
 ];
 
-function loadTodos(): readonly Todo[] {
-  try {
-    return parseTodos(localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return [];
-  }
-}
-
 /**
  * 状态都在这里：todos + filter。
- * 所有更新都走 todo.ts 的纯函数，再用 setTodos(下一个数组) 交给 React。
+ * 持久化只有两条路：进入时惰性读一次，todos 变化时写一次。
  */
 function TodoApp(): JSX.Element {
   const [todos, setTodos] = useState<readonly Todo[]>(loadTodos);
   const [filter, setFilter] = useState<Filter>('all');
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-    } catch {
-      // 隐私模式或配额不足时页面仍可用，只是不持久化
-    }
+    saveTodos(todos);
   }, [todos]);
 
   useEffect(() => {
@@ -66,8 +55,13 @@ function TodoApp(): JSX.Element {
   const remaining = todos.filter((todo) => !todo.completed).length;
 
   return (
-    <div className="todo-container">
-      <h2>Todo 列表 V4.0 · React</h2>
+    <div className="todo-container" data-theme={theme}>
+      <div className="app-header">
+        <h2>Todo 列表 V4.0 · React</h2>
+        <button type="button" className="theme-toggle" onClick={toggleTheme}>
+          {theme === 'dark' ? '☀️ 亮色' : '🌙 暗色'}
+        </button>
+      </div>
 
       <TodoForm onAdd={handleAdd} />
 

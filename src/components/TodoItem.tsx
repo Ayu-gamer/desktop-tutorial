@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 import type { Todo } from '../todo';
+import { useTheme } from '../context/ThemeContext';
 
 interface TodoItemProps {
   readonly todo: Todo;
@@ -9,7 +10,8 @@ interface TodoItemProps {
 
 /** 单条待办：纯展示组件，点击只把 id 往上抛，自己不改任何数据。 */
 function TodoItem({ todo, onToggle, onDelete }: TodoItemProps): JSX.Element {
-  const className = todo.completed ? 'todo-item completed' : 'todo-item';
+  const { theme } = useTheme();
+  const className = todo.completed ? `todo-item completed theme-${theme}` : `todo-item theme-${theme}`;
 
   return (
     <li className={className}>
