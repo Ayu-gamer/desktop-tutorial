@@ -157,6 +157,43 @@
     html[data-theme='dark'] .footer { color: #94a3b8; }
     html[data-theme='dark'] .footer button { border-color: #334155; color: #94a3b8; }
     html[data-theme='dark'] .theme-toggle { border-color: #334155; color: #94a3b8; }
+
+    /* 路由与页面外壳 */
+    .app-nav {
+      display: flex; justify-content: center; gap: 10px;
+      margin-bottom: 1.4rem;
+    }
+    .nav-link {
+      text-decoration: none; color: #475569; background: white;
+      border: 1px solid #e2e8f0; border-radius: 999px;
+      padding: 0.45rem 1.1rem; font-size: 0.9rem;
+    }
+    .nav-link:hover { border-color: #3b82f6; color: #3b82f6; }
+    .nav-link.active { background: #3b82f6; border-color: #3b82f6; color: white; }
+    .page { max-width: 560px; margin: 0 auto; }
+    .home-page, .not-found-page {
+      background: white; border: 1px solid #e2e8f0; border-radius: 20px;
+      padding: 2rem; text-align: center; color: #0f172a;
+    }
+    .home-page h1, .not-found-page h1 { margin: 0 0 1rem; font-size: 1.6rem; }
+    .page-lead { color: #64748b; line-height: 1.7; }
+    .primary-link {
+      display: inline-block; margin-top: 1rem; text-decoration: none;
+      background: #3b82f6; color: white; padding: 0.6rem 1.2rem;
+      border-radius: 12px; font-size: 0.95rem;
+    }
+    .primary-link:hover { background: #2563eb; }
+    .not-found-page code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; }
+    html[data-theme='dark'] .nav-link {
+      background: #1e293b; border-color: #334155; color: #cbd5e1;
+    }
+    html[data-theme='dark'] .nav-link.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    html[data-theme='dark'] .home-page,
+    html[data-theme='dark'] .not-found-page {
+      background: #1e293b; border-color: #334155; color: #e2e8f0;
+    }
+    html[data-theme='dark'] .page-lead { color: #94a3b8; }
+    html[data-theme='dark'] .not-found-page code { background: #0f172a; }
   </style>
 </head>
 <body>
