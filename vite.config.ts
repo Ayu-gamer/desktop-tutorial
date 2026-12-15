@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { mockApi } from './scripts/mock-api.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), mockApi()],
   build: {
     outDir: 'dist',
     emptyOutDir: true

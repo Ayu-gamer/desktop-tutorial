@@ -194,6 +194,22 @@
     }
     html[data-theme='dark'] .page-lead { color: #94a3b8; }
     html[data-theme='dark'] .not-found-page code { background: #0f172a; }
+
+    /* API 状态 */
+    .api-status { margin: 0; padding: 1.4rem 0.5rem; text-align: center; color: #64748b; }
+    .api-error {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 1rem 0.5rem; color: #b91c1c; font-size: 0.92rem; text-align: center;
+    }
+    .api-error p { margin: 0; }
+    .api-error button {
+      background: #3b82f6; color: white; border: none;
+      padding: 0.45rem 1.1rem; border-radius: 10px; cursor: pointer;
+    }
+    .stats-bar { margin-top: 0.8rem; font-size: 0.85rem; color: #64748b; }
+    html[data-theme='dark'] .api-status { color: #94a3b8; }
+    html[data-theme='dark'] .api-error { color: #fca5a5; }
+    html[data-theme='dark'] .stats-bar { color: #94a3b8; }
   </style>
 </head>
 <body>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import TodoList from '../components/TodoList';
-import { useTodos } from '../hooks/useTodos';
-import { getVisibleTodos } from '../todo';
-import type { Filter } from '../todo';
+import { addTodo, deleteTodo, getVisibleTodos, nextTodoId, toggleTodo } from '../todo';
+import type { Filter, Todo } from '../todo';
 
 const FILTERS: ReadonlyArray<{ readonly value: Filter; readonly label: string }> = [
   { value: 'all', label: '全部' },
@@ -11,16 +11,28 @@ const FILTERS: ReadonlyArray<{ readonly value: Filter; readonly label: string }>
 ];
 
 /**
- * 最小演示页：只有内存数据，不读写 localStorage、不做归档流程。
- * 和 TodoPage 各调一次 useTodos，用来验证两页状态互相独立。
+ * 最小演示页：只有内存数据，不读写 localStorage、不走 API。
+ * W15 起 TodoApp 的数据来自 /api/todos，这一页保持纯内存演示，两页互不影响。
  */
 function ArchivePage() {
-  const { todos, add, toggle, remove } = useTodos([]);
+  const [todos, setTodos] = useState<readonly Todo[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [text, setText] = useState('');
   const visible = getVisibleTodos(todos, filter);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>): void {
+  function add(value: string): void {
+    setTodos((current) => addTodo(current, value, nextTodoId(current)));
+  }
+
+  function toggle(id: number): void {
+    setTodos((current) => toggleTodo(current, id));
+  }
+
+  function remove(id: number): void {
+    setTodos((current) => deleteTodo(current, id));
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const next = text.trim();
     if (!next) return;
@@ -31,7 +43,7 @@ function ArchivePage() {
   return (
     <main className="page archive-page">
       <h1>归档（演示页）</h1>
-      <p className="page-lead">这一页的数据只在内存里，刷新即清空；和待办页各自调用 useTodos，互不影响。</p>
+      <p className="page-lead">这一页的数据只在内存里，刷新即清空；和待办页互不影响。</p>
 
       <form className="input-area" onSubmit={handleSubmit}>
         <input

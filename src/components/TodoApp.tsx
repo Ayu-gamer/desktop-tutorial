@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { getVisibleTodos } from '../todo';
 import type { JSX } from 'react';
 import type { Filter } from '../todo';
-import { loadTodos, saveTodos } from '../storage';
 import { useTheme } from '../context/ThemeContext';
 import { useTodos } from '../hooks/useTodos';
+import { useStats } from '../hooks/useStats';
 import TodoForm from './TodoForm';
 import TodoList from './TodoList';
 
@@ -15,23 +15,14 @@ const FILTERS: ReadonlyArray<{ readonly value: Filter; readonly label: string }>
 ];
 
 /**
- * 待办页的业务壳：todos 的增删改交给 useTodos，这里只保留过滤和持久化。
+ * 待办页：todos 来自 /api/todos，stats 来自 /api/stats，两套请求状态互相独立。
  */
 function TodoApp(): JSX.Element {
-  const { todos, add, toggle, remove, clearDone } = useTodos(loadTodos);
+  const { todos, loading, error, submitting, reload, add, toggle, remove } = useTodos();
+  const { stats, loading: statsLoading, error: statsError } = useStats();
   const [filter, setFilter] = useState<Filter>('all');
   const [draft, setDraft] = useState('');
   const { theme, toggleTheme } = useTheme();
-
-  useEffect(() => {
-    saveTodos(todos);
-  }, [todos]);
-
-  useEffect(() => {
-    if (import.meta.env.DEV) {
-      console.log('[todos]', todos);
-    }
-  }, [todos]);
 
   const visible = useMemo(() => getVisibleTodos(todos, filter), [todos, filter]);
   const remaining = todos.filter((todo) => !todo.completed).length;
@@ -39,7 +30,7 @@ function TodoApp(): JSX.Element {
   return (
     <div className="todo-container" data-theme={theme}>
       <div className="app-header">
-        <h2>Todo 列表 V4.0 · React</h2>
+        <h2>Todo 列表 V5.0 · API</h2>
         <button type="button" className="theme-toggle" onClick={toggleTheme}>
           {theme === 'dark' ? '☀️ 亮色' : '🌙 暗色'}
         </button>
@@ -62,16 +53,40 @@ function TodoApp(): JSX.Element {
       </div>
 
       <div className="list-wrapper">
-        <TodoList todos={visible} onToggle={toggle} onDelete={remove} />
+        {loading ? (
+          <p className="api-status" data-testid="todos-loading">
+            正在加载待办…
+          </p>
+        ) : error ? (
+          <div className="api-error" data-testid="todos-error" role="alert">
+            <p>
+              加载失败（{error.kind}）：{error.message}
+            </p>
+            <button type="button" onClick={reload}>
+              重试
+            </button>
+          </div>
+        ) : (
+          <TodoList todos={visible} onToggle={toggle} onDelete={remove} />
+        )}
+      </div>
+
+      <div className="stats-bar" data-testid="stats">
+        {statsLoading ? (
+          <span>统计加载中…</span>
+        ) : statsError ? (
+          <span>统计加载失败（{statsError.kind}）：{statsError.message}</span>
+        ) : stats ? (
+          <span>
+            共 {stats.total} 项 · 进行中 {stats.active} 项 · 已完成 {stats.completed} 项
+          </span>
+        ) : null}
       </div>
 
       <div className="footer">
         <span>
-          {remaining} 项未完成 / 共 {todos.length} 项
+          {remaining} 项未完成 / 共 {todos.length} 项{submitting ? ' · 提交中…' : ''}
         </span>
-        <button type="button" onClick={clearDone}>
-          清除已完成
-        </button>
       </div>
     </div>
   );

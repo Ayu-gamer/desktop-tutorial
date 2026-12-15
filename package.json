@@ -1,9 +1,9 @@
 {
   "name": "todo-list-v4",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
-  "description": "W13: Todo 列表 V4.0 RC（React Router + 生产构建验证）",
+  "description": "W15: Todo V5.0 Mock API 接入、请求生命周期与部署验证",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -20,6 +20,7 @@
     "@typescript-eslint/parser": "^7.18.0",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "8.57.0",
+    "lighthouse": "^13.8.0",
     "prettier": "^3.9.10",
     "typescript": "5.9.3",
     "vite": "^8.3.6",
