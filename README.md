@@ -44,3 +44,13 @@ tests/
 docs/
   w11-fake-react-fix.tsx # 任务 3：AI 修复「假 React」的完整版本
 ```
+
+## API 与部署
+
+- 开发 / 本地 preview：`scripts/mock-api.ts` 提供 `/api/todos`、`/api/stats`（Vite 中间件，支持 `?delay=` / `?fail=`）。
+- API 层：`src/api/todos.ts`（检查 `response.ok`、`ApiError` 四类错误、`isTodo` 运行时校验、`AbortController`）；`VITE_API_URL` 可指向真实后端。
+- GitHub Pages 在线地址：https://ayu-gamer.github.io/desktop-tutorial/ （`gh-pages` 分支）。
+- GitHub Pages 只能托管静态资源，线上构建用 `VITE_STATIC_DEMO=true`：接口层退化为浏览器本地存储（`src/api/staticDemo.ts`，key `todo-static-demo-v2`），增删改查与刷新保持可用；本地 dev / preview 仍走 Mock API。
+- SPA 深层路径刷新：构建时把 `dist/index.html` 复制为 `dist/404.html`（`vite.config.ts` 的 `spaFallback404` 插件），`BrowserRouter` 的 `basename` 取 `import.meta.env.BASE_URL`。
+- Pages 构建命令：`VITE_BASE=/desktop-tutorial/ VITE_STATIC_DEMO=true pnpm build`（Git Bash 下需 `MSYS_NO_PATHCONV=1`，否则开头的 `/` 会被转成 Windows 路径）。
+
