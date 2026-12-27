@@ -10,8 +10,8 @@ function NotFoundPage() {
       <p>
         没有找到 <code>{location.pathname}</code> 这个页面。
       </p>
-      <Link to="/" className="primary-link">
-        回到首页
+      <Link to="/todos" className="primary-link">
+        回到待办
       </Link>
     </main>
   );
