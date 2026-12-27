@@ -1,8 +1,12 @@
 import { isTodo } from '../todo';
 import type { Todo } from '../todo';
+import * as staticApi from './staticDemo';
 
 /** API 基址：开发默认空串（走 vite 代理/Mock 插件），生产可用 VITE_API_URL 指向后端。 */
 export const API_BASE = import.meta.env.VITE_API_URL ?? '';
+
+/** GitHub Pages 静态部署时退化为浏览器本地实现；开发/preview 仍走真实 HTTP 接口。 */
+const STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === 'true';
 
 /** 四类错误：网络、HTTP 状态、业务结构、响应解析。 */
 export type ApiErrorKind = 'network' | 'http' | 'business' | 'parse';
@@ -45,6 +49,7 @@ function ensureOk(res: Response): void {
 
 /** GET /api/todos：校验 response.ok、逐项校验 Todo 结构，返回一个新数组。 */
 export async function fetchTodos(signal?: AbortSignal): Promise<readonly Todo[]> {
+  if (STATIC_DEMO) return staticApi.staticFetchTodos(signal);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/todos`, { signal });
@@ -67,6 +72,7 @@ export async function fetchTodos(signal?: AbortSignal): Promise<readonly Todo[]>
 
 /** POST /api/todos：返回服务端创建的 Todo；204 或空响应一律按解析错误处理。 */
 export async function createTodo(text: string, signal?: AbortSignal): Promise<Todo> {
+  if (STATIC_DEMO) return staticApi.staticCreateTodo(text, signal);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/todos`, {
@@ -89,6 +95,7 @@ export async function createTodo(text: string, signal?: AbortSignal): Promise<To
 
 /** PUT /api/todos/:id：切换完成状态。 */
 export async function updateTodo(id: number, completed: boolean, signal?: AbortSignal): Promise<Todo> {
+  if (STATIC_DEMO) return staticApi.staticUpdateTodo(id, completed, signal);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/todos/${id}`, {
@@ -111,6 +118,7 @@ export async function updateTodo(id: number, completed: boolean, signal?: AbortS
 
 /** DELETE /api/todos/:id：204 没有响应体，不解析 JSON。 */
 export async function deleteTodo(id: number, signal?: AbortSignal): Promise<void> {
+  if (STATIC_DEMO) return staticApi.staticDeleteTodo(id, signal);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/todos/${id}`, { method: 'DELETE', signal });
@@ -128,6 +136,7 @@ export interface TodoStats {
 
 /** GET /api/stats：独立于 todos 的统计请求。 */
 export async function fetchStats(signal?: AbortSignal): Promise<TodoStats> {
+  if (STATIC_DEMO) return staticApi.staticFetchStats(signal);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/api/stats`, { signal });
